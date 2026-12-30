@@ -1,0 +1,43 @@
+<div class="calculator-container" style="max-width: 400px; margin: 20px auto; padding: 20px; border: 1px solid #ccc; border-radius: 8px;">
+    <h3>Antenna Coverage Calculator</h3>
+    
+    <div style="margin-bottom: 15px;">
+        <label for="distance">Distance (d):</label>
+        <input type="number" id="distance" placeholder="Enter distance" style="width: 100%; padding: 8px; margin-top: 5px;">
+    </div>
+    
+    <div style="margin-bottom: 15px;">
+        <label for="beamwidth">Beamwidth Angle (θ in degrees):</label>
+        <input type="number" id="beamwidth" placeholder="Enter angle" style="width: 100%; padding: 8px; margin-top: 5px;">
+    </div>
+    
+    <button onclick="calculateCoverage()" style="width: 100%; padding: 10px; background-color: #007bef; color: white; border: none; border-radius: 4px; cursor: pointer;">
+        Calculate Width
+    </button>
+    
+    <div id="result" style="margin-top: 20px; font-weight: bold; font-size: 1.1em; color: #333;"></div>
+</div>
+
+<script>
+function calculateCoverage() {
+    // 1. Get inputs
+    const d = parseFloat(document.getElementById('distance').value);
+    const theta = parseFloat(document.getElementById('beamwidth').value);
+    const resultDiv = document.getElementById('result');
+
+    // 2. Validate inputs
+    if (isNaN(d) || isNaN(theta) || d <= 0 || theta <= 0 || theta >= 180) {
+        resultDiv.innerHTML = "Please enter valid positive numbers. Angle must be < 180°.";
+        return;
+    }
+
+    // 3. Convert degrees to radians for JS Math.tan
+    const thetaRadians = (theta * Math.PI) / 180;
+
+    // 4. Apply formula: W = 2 * d * tan(θ / 2)
+    const width = 2 * d * Math.tan(thetaRadians / 2);
+
+    // 5. Display result (rounded to 2 decimal places)
+    resultDiv.innerHTML = `Coverage Width (W): ${width.toFixed(2)}`;
+}
+</script>

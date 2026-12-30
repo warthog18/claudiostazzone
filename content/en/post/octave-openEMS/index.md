@@ -312,4 +312,6 @@ renders as
 {{< icon name="python" pack="fab" >}} Python
 {{< icon name="r-project" pack="fab" >}} R
 
+{{< beamwidth-calculator >}}
+
 ### Did you find this page helpful? Consider sharing it 🙌

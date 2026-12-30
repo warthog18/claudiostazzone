@@ -1,0 +1,150 @@
+<div class="calc-box" style="max-width: 480px; margin: 30px auto; padding: 25px; border: 1px solid #ddd; border-radius: 12px; font-family: sans-serif; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+    
+    <!-- Intestazione delle Schede (Tab) -->
+    <div style="display: flex; margin-bottom: 20px; border-bottom: 2px solid #eee; gap: 5px;">
+        <button id="tab1" onclick="switchTab('width-calc')" style="flex: 1; padding: 10px 5px; background: none; border: none; border-bottom: 2px solid #007bef; font-weight: bold; cursor: pointer; color: #007bef; font-size: 0.9em;">
+            Trova Copertura (W)
+        </button>
+        <button id="tab2" onclick="switchTab('angle-calc')" style="flex: 1; padding: 10px 5px; background: none; border: none; border-bottom: 2px solid transparent; font-weight: bold; cursor: pointer; color: #666; font-size: 0.9em;">
+            Trova Angolo (θ)
+        </button>
+        <button id="tab3" onclick="switchTab('dist-calc')" style="flex: 1; padding: 10px 5px; background: none; border: none; border-bottom: 2px solid transparent; font-weight: bold; cursor: pointer; color: #666; font-size: 0.9em;">
+            Trova Distanza (d)
+        </button>
+    </div>
+
+    <!-- SCHEDA 1: Calcolo della Larghezza di Copertura -->
+    <div id="width-calc" class="calc-panel">
+        <div style="margin-bottom: 15px;">
+            <label style="display: block; font-weight: 500;">Distanza (d):</label>
+            <input type="number" id="w-distance" placeholder="Es. 100" style="width: 100%; padding: 8px; margin-top: 5px; box-sizing: border-box;">
+        </div>
+        <div style="margin-bottom: 15px;">
+            <label style="display: block; font-weight: 500;">Angolo Antenna (θ in gradi):</label>
+            <input type="number" id="w-angle" placeholder="Es. 30" style="width: 100%; padding: 8px; margin-top: 5px; box-sizing: border-box;">
+        </div>
+        <button onclick="calcWidth()" style="width: 100%; padding: 10px; background-color: #007bef; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold;">
+            Calcola Copertura
+        </button>
+    </div>
+
+    <!-- SCHEDA 2: Calcolo dell'Angolo di Beamwidth -->
+    <div id="angle-calc" class="calc-panel" style="display: none;">
+        <div style="margin-bottom: 15px;">
+            <label style="display: block; font-weight: 500;">Distanza (d):</label>
+            <input type="number" id="a-distance" placeholder="Es. 100" style="width: 100%; padding: 8px; margin-top: 5px; box-sizing: border-box;">
+        </div>
+        <div style="margin-bottom: 15px;">
+            <label style="display: block; font-weight: 500;">Larghezza Copertura (W):</label>
+            <input type="number" id="a-width" placeholder="Es. 53.5" style="width: 100%; padding: 8px; margin-top: 5px; box-sizing: border-box;">
+        </div>
+        <button onclick="calcAngle()" style="width: 100%; padding: 10px; background-color: #007bef; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold;">
+            Calcola Angolo
+        </button>
+    </div>
+
+    <!-- SCHEDA 3: Calcolo della Distanza -->
+    <div id="dist-calc" class="calc-panel" style="display: none;">
+        <div style="margin-bottom: 15px;">
+            <label style="display: block; font-weight: 500;">Larghezza Copertura (W):</label>
+            <input type="number" id="d-width" placeholder="Es. 53.5" style="width: 100%; padding: 8px; margin-top: 5px; box-sizing: border-box;">
+        </div>
+        <div style="margin-bottom: 15px;">
+            <label style="display: block; font-weight: 500;">Angolo Antenna (θ in gradi):</label>
+            <input type="number" id="d-angle" placeholder="Es. 30" style="width: 100%; padding: 8px; margin-top: 5px; box-sizing: border-box;">
+        </div>
+        <button onclick="calcDistance()" style="width: 100%; padding: 10px; background-color: #007bef; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold;">
+            Calcola Distanza
+        </button>
+    </div>
+
+    <!-- Area Risultato Unica -->
+    <div id="calc-result" style="margin-top: 20px; padding: 12px; border-radius: 6px; background-color: #f8f9fa; font-weight: bold; text-align: center; color: #333; min-height: 24px;">
+        Inserisci i dati per calcolare
+    </div>
+</div>
+
+<script>
+// Gestione dello switch tra i 3 Tab
+function switchTab(panelId) {
+    document.getElementById('width-calc').style.display = panelId === 'width-calc' ? 'block' : 'none';
+    document.getElementById('angle-calc').style.display = panelId === 'angle-calc' ? 'block' : 'none';
+    document.getElementById('dist-calc').style.display = panelId === 'dist-calc' ? 'block' : 'none';
+    
+    const tabs = {
+        'width-calc': document.getElementById('tab1'),
+        'angle-calc': document.getElementById('tab2'),
+        'dist-calc': document.getElementById('tab3')
+    };
+    
+    for (const [id, tab] of Object.entries(tabs)) {
+        if (id === panelId) {
+            tab.style.borderBottomColor = '#007bef';
+            tab.style.color = '#007bef';
+        } else {
+            tab.style.borderBottomColor = 'transparent';
+            tab.style.color = '#666';
+        }
+    }
+    
+    document.getElementById('calc-result').innerHTML = "Inserisci i dati per calcolare";
+    document.getElementById('calc-result').style.color = "#333";
+}
+
+// Tab 1: Calcola Larghezza (W = 2 * d * tan(θ / 2))
+function calcWidth() {
+    const d = parseFloat(document.getElementById('w-distance').value);
+    const theta = parseFloat(document.getElementById('w-angle').value);
+    const result = document.getElementById('calc-result');
+
+    if (isNaN(d) || isNaN(theta) || d <= 0 || theta <= 0 || theta >= 180) {
+        showError("Inserisci numeri positivi. L'angolo deve essere < 180°.");
+        return;
+    }
+
+    const rad = (theta * Math.PI) / 180;
+    const width = 2 * d * Math.tan(rad / 2);
+    result.innerHTML = `Larghezza Copertura (W): ${width.toFixed(2)}`;
+    result.style.color = "#2e7d32";
+}
+
+// Tab 2: Calcola Angolo (θ = 2 * atan(W / (2 * d)))
+function calcAngle() {
+    const d = parseFloat(document.getElementById('a-distance').value);
+    const w = parseFloat(document.getElementById('a-width').value);
+    const result = document.getElementById('calc-result');
+
+    if (isNaN(d) || isNaN(w) || d <= 0 || w <= 0) {
+        showError("Inserisci numeri positivi validi.");
+        return;
+    }
+
+    const rad = 2 * Math.atan(w / (2 * d));
+    const deg = (rad * 180) / Math.PI;
+    result.innerHTML = `Angolo Beamwidth (θ): ${deg.toFixed(2)}°`;
+    result.style.color = "#2e7d32";
+}
+
+// Tab 3: Calcola Distanza (d = W / (2 * tan(θ / 2)))
+function calcDistance() {
+    const w = parseFloat(document.getElementById('d-width').value);
+    const theta = parseFloat(document.getElementById('d-angle').value);
+    const result = document.getElementById('calc-result');
+
+    if (isNaN(w) || isNaN(theta) || w <= 0 || theta <= 0 || theta >= 180) {
+        showError("Inserisci numeri positivi. L'angolo deve essere < 180°.");
+        return;
+    }
+
+    const rad = (theta * Math.PI) / 180;
+    const distance = w / (2 * Math.tan(rad / 2));
+    result.innerHTML = `Distanza (d): ${distance.toFixed(2)}`;
+    result.style.color = "#2e7d32";
+}
+
+function showError(msg) {
+    const result = document.getElementById('calc-result');
+    result.innerHTML = msg;
+    result.style.color = "#c62828";
+}
+</script>
